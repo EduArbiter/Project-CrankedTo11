@@ -1,0 +1,37 @@
+using System;
+using UnityEngine;
+
+public class TurnManager : MonoBehaviour
+{
+    [Header("Player and Enemy Pawns")] 
+    [SerializeField] private ChopsticksPawn player;
+    [SerializeField] private ChopsticksPawn opponent;
+
+    [Header("Readonly - For debugging")]
+    [SerializeField] private bool playersTurn;
+
+    private void Start()
+    {
+        playersTurn = true;
+        TurnOrder();
+    }
+
+    void TurnOrder()
+    {
+        TakeTurn(playersTurn ? player : opponent);
+    }
+
+    void TakeTurn(ChopsticksPawn pawn)
+    {
+        pawn.isMyTurn = true;
+        pawn.OnMoveCompleted += CompletedAction;
+    }
+
+    void CompletedAction(ChopsticksPawn pawn)
+    {
+        playersTurn = !playersTurn;
+        pawn.isMyTurn = false;
+        TurnOrder();
+    }
+
+}

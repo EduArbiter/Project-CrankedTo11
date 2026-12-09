@@ -33,12 +33,20 @@ public class ChopsticksPawn : MonoBehaviour
     
     public HandSide currentHandSelected =  HandSide.None;
 
+    public bool isMyTurn = false;
+
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
     // Provides self reference, what side it attacked, and the attacking finger count
     public Action<ChopsticksPawn, HandSide, int> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
+    public Action<ChopsticksPawn, int> OnSplitHand;
+    // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, int> OnRevivedHand;
+    // Tells external scripts when it is this pawn's turn to act
+    public Action<ChopsticksPawn> OnMyTurn;
+    // Tells external scripts when this pawn has taken its action
+    public Action<ChopsticksPawn> OnMoveCompleted; 
 
     private void OnValidate()
     {
@@ -65,6 +73,8 @@ public class ChopsticksPawn : MonoBehaviour
     
     public void SelectHand(HandSide handSide)
     {
+        Assert.IsTrue(isMyTurn);
+        
         if (currentHandSelected != HandSide.None)
         {
             AttackHand(handSide, currentHandSelected);
@@ -75,6 +85,8 @@ public class ChopsticksPawn : MonoBehaviour
 
     public void AttackHand(HandSide targetSide, HandSide attackingSide)
     {
+        Assert.IsTrue(isMyTurn);
+        
         int attackingFingerCount = 0;
 
         if (attackingSide == HandSide.Left)
@@ -89,6 +101,9 @@ public class ChopsticksPawn : MonoBehaviour
         opponent.ReceiveAttack(targetSide, attackingFingerCount);
         
         //DeselectHand(); // Will be called by attack animation at the end
+        
+        OnAttackedHand?.Invoke(this, targetSide, attackingFingerCount);
+        OnMoveCompleted?.Invoke(this);
     }
 
     public void ReceiveAttack(HandSide targetSide, int attackingFingerCount)
