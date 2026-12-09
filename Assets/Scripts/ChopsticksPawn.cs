@@ -4,49 +4,71 @@ using UnityEngine.Assertions;
 
 public class ChopsticksPawn : MonoBehaviour
 {
-
     [Header("Settings")] 
     [SerializeField] private int startingFingers = 1;
     [SerializeField] private int maxFingers = 5;
 
     [Header("References")] 
-    [SerializeField] private GameObject leftHand;
-    [SerializeField] private GameObject rightHand;
+    [SerializeField] private GameObject leftHandObject;
+    [SerializeField] private GameObject rightHandObject;
     [SerializeField] private Animator leftHandAnimator;
     [SerializeField] private Animator rightHandAnimator;
 
     [SerializeField] private ChopsticksPawn opponent;
     
     [Header("Readonly - For Debugging")]
-    [SerializeField] private int leftFingers;
-    [SerializeField] private int rightFingers;
+    [SerializeField] private Hand leftHand;
+    [SerializeField] private Hand rightHand;
 
     [SerializeField] private bool isLeftHandOut = false;
     [SerializeField] private bool isRightHandOut = false;
+    
+    [SerializeField] private bool isMyTurn = false;
 
     // Data exposed for visuals and the AI decision-making
-    public int LeftFingers => leftFingers;
-    public int RightFingers => rightFingers;
+    public int LeftFingers => leftHand.fingers;
+    public int RightFingers => rightHand.fingers;
+
+    public bool IsMyTurn
+    {
+        get => isMyTurn;
+        set
+        {
+            isMyTurn = value;
+            OnMyTurn?.Invoke(this);
+        }
+    }
 
     public bool IsLeftHandOut => isLeftHandOut;
     public bool IsRightHandOut => isRightHandOut;
-    
-    public HandSide currentHandSelected =  HandSide.None;
 
-    public bool isMyTurn = false;
+    public Hand currentHandSelected;
 
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
     // Provides self reference, what side it attacked, and the attacking finger count
-    public Action<ChopsticksPawn, HandSide, int> OnAttackedHand;
+    public Action<ChopsticksPawn, Hand> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
-    public Action<ChopsticksPawn, int> OnSplitHand;
+    public Action<ChopsticksPawn, Hand, Hand> OnSplitHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, int> OnRevivedHand;
     // Tells external scripts when it is this pawn's turn to act
     public Action<ChopsticksPawn> OnMyTurn;
     // Tells external scripts when this pawn has taken its action
     public Action<ChopsticksPawn> OnMoveCompleted; 
+    
+    public enum HandSide
+    {
+        None,
+        Left,
+        Right
+    }
+
+    public struct Hand
+    {
+        public HandSide handSide;
+        public int fingers;
+    }
 
     private void OnValidate()
     {
@@ -59,81 +81,91 @@ public class ChopsticksPawn : MonoBehaviour
         Assert.IsTrue(startingFingers > 0, "startingFingers > 0");
         Assert.IsTrue(maxFingers > 0, "maxFingers > 0");
         
-        leftFingers = rightFingers = startingFingers;
+        leftHand.fingers = rightHand.fingers = startingFingers;
         isLeftHandOut = isRightHandOut = false;
         
     }
-
-    public enum HandSide
-    {
-        None,
-        Left,
-        Right
-    }
     
-    public void SelectHand(HandSide handSide)
+    public void SelectHand(Hand hand)
     {
         Assert.IsTrue(isMyTurn);
         
-        if (currentHandSelected != HandSide.None)
+        if (currentHandSelected.handSide != HandSide.None)
         {
-            AttackHand(handSide, currentHandSelected);
+            AttackHand(hand, currentHandSelected);
         }
         
-        currentHandSelected = handSide;
+        currentHandSelected = hand;
     }
 
-    public void AttackHand(HandSide targetSide, HandSide attackingSide)
+    public void AttackHand(Hand targetHand, Hand attackingHand)
     {
         Assert.IsTrue(isMyTurn);
         
-        int attackingFingerCount = 0;
-
-        if (attackingSide == HandSide.Left)
-        {
-            attackingFingerCount = leftFingers;
-        }
-        else if (attackingSide == HandSide.Right)
-        {
-            attackingFingerCount = rightFingers;
-        }
-        
-        opponent.ReceiveAttack(targetSide, attackingFingerCount);
+        opponent.ReceiveAttack(targetHand, attackingHand.fingers);
         
         //DeselectHand(); // Will be called by attack animation at the end
         
-        OnAttackedHand?.Invoke(this, targetSide, attackingFingerCount);
+        OnAttackedHand?.Invoke(this, targetHand);
         OnMoveCompleted?.Invoke(this);
     }
 
-    public void ReceiveAttack(HandSide targetSide, int attackingFingerCount)
+    public bool SplitHand(Hand targetHand, Hand initialHand)
     {
-        Assert.IsFalse(targetSide == HandSide.None,"targetSide == HandSide.None");
-        Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount > 0");
+        Assert.IsTrue(isMyTurn);
+        Assert.IsTrue(initialHand.handSide != HandSide.None);
+        
+        // initial side is bigger -> split and initial side stays the larger side
+        if (initialHand.fingers > targetHand.fingers)
+        {
+            // Get the total fingers on both hands
+            int totalFingers = initialHand.fingers + targetHand.fingers;
+            // Get half, rounded up, of the totalFingers
+            int halfFingers = (int)Math.Ceiling((double)totalFingers / 2);
+            // Get the number of fingers that we need to swap hands
+            int fingersToSwap = initialHand.fingers - halfFingers;
 
-        if (targetSide == HandSide.Left)
-        {
-            leftFingers += attackingFingerCount;
-            leftFingers = Mathf.Clamp(leftFingers, 0, maxFingers);
+            initialHand.fingers -= fingersToSwap;
+            targetHand.fingers += fingersToSwap;
         }
-        else if (targetSide == HandSide.Right)
+        // initial side is smaller -> gives all it can to the target side
+        else if (initialHand.fingers < targetHand.fingers)
         {
-            rightFingers += attackingFingerCount;
-            rightFingers = Mathf.Clamp(rightFingers, 0, maxFingers);
+            if (targetHand.fingers + initialHand.fingers < 5)
+            {
+                targetHand.fingers += initialHand.fingers;
+                initialHand.fingers = 0;
+            }
+            else
+                return false;
         }
+        
+        OnSplitHand?.Invoke(this, initialHand, targetHand);
+        OnMoveCompleted?.Invoke(this);
+        return true;
+    }
+
+    public void ReceiveAttack(Hand targetHand, int attackingFingerCount)
+    {
+        Assert.IsFalse(targetHand.handSide == HandSide.None,"targetSide == HandSide.None");
+        Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount > 0");
+        
+            targetHand.fingers += attackingFingerCount;
+            targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
     }
 
     public void DeselectHand()
     {
-        if (currentHandSelected == HandSide.Left)
+        if (currentHandSelected.handSide == HandSide.Left)
         {
             // leftHandAnimator.SetBool(isSelectedHash, false);
         }
-        else if (currentHandSelected == HandSide.Right)
+        else if (currentHandSelected.handSide == HandSide.Right)
         {
             // rightHandAnimator.SetBool(isSelectedHash, false);
         }
-        currentHandSelected =  HandSide.None;
+        currentHandSelected.handSide =  HandSide.None;
+        currentHandSelected.fingers = 0;
     }
 
     

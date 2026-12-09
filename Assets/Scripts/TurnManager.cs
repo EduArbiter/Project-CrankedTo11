@@ -23,14 +23,14 @@ public class TurnManager : MonoBehaviour
 
     void TakeTurn(ChopsticksPawn pawn)
     {
-        pawn.isMyTurn = true;
+        pawn.IsMyTurn = true;
         pawn.OnMoveCompleted += CompletedAction;
     }
 
     void CompletedAction(ChopsticksPawn pawn)
     {
         playersTurn = !playersTurn;
-        pawn.isMyTurn = false;
+        pawn.IsMyTurn = false;
         TurnOrder();
     }
 
