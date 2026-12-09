@@ -29,6 +29,10 @@ public class ChopsticksPawn : MonoBehaviour
     public int LeftFingers => leftHand.fingers;
     public int RightFingers => rightHand.fingers;
 
+    // for player controller
+    public Hand LeftHand => leftHand;
+    public Hand RightHand => rightHand;
+
     public bool IsMyTurn
     {
         get => isMyTurn;
@@ -70,6 +74,16 @@ public class ChopsticksPawn : MonoBehaviour
         public int fingers;
     }
 
+    private void Awake()
+    {
+        // initialize hand 
+        leftHand.handSide = HandSide.Left;
+        rightHand.handSide = HandSide.Right;
+
+        leftHand.fingers = startingFingers;
+        rightHand.fingers = startingFingers;
+    }
+
     private void OnValidate()
     {
         if (startingFingers > maxFingers)
@@ -83,7 +97,9 @@ public class ChopsticksPawn : MonoBehaviour
         
         leftHand.fingers = rightHand.fingers = startingFingers;
         isLeftHandOut = isRightHandOut = false;
-        
+
+        leftHand.handSide = HandSide.Left;
+        rightHand.handSide = HandSide.Right;
     }
     
     public void SelectHand(Hand hand)
