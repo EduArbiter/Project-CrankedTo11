@@ -93,6 +93,10 @@ public class PlayerController : MonoBehaviour
         }
         else // clicking the opponent's hand
         {
+            // check dead hand
+            if (target.GetHand().fingers <= 0)
+                return;
+
             chopsticksPawn.AttackHand(target.GetHand(), chopsticksPawn.currentHandSelected);
             Debug.Log("attack");
         }
