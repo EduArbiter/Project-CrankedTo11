@@ -326,6 +326,10 @@ PrefabInstance:
       value: Hand_R
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 5b3ac7532049d7744a83697ab74e8999, type: 2}
+    - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
@@ -342,6 +346,11 @@ GameObject:
 --- !u!4 &48440307 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+  m_PrefabInstance: {fileID: 48440305}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &48440308 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
   m_PrefabInstance: {fileID: 48440305}
   m_PrefabAsset: {fileID: 0}
 --- !u!137 &56619354 stripped
@@ -1281,8 +1290,8 @@ MonoBehaviour:
   maxFingers: 5
   leftHandObject: {fileID: 543810211}
   rightHandObject: {fileID: 48440306}
-  leftHandAnimator: {fileID: 0}
-  rightHandAnimator: {fileID: 0}
+  leftHandAnimator: {fileID: 543810214}
+  rightHandAnimator: {fileID: 48440308}
   opponent: {fileID: 892271678}
   isLeftHandOut: 0
   isRightHandOut: 0
@@ -1985,7 +1994,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 9100000, guid: 2980750d85f6bd940a959fd9822fbbfb, type: 2}
     - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -2028,6 +2037,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HandTarget
   owner: {fileID: 382022297}
   side: 1
+--- !u!95 &543810214 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+  m_PrefabInstance: {fileID: 543810210}
+  m_PrefabAsset: {fileID: 0}
 --- !u!65 &543810215
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3053,8 +3067,8 @@ MonoBehaviour:
   maxFingers: 5
   leftHandObject: {fileID: 2063000881}
   rightHandObject: {fileID: 1494970684}
-  leftHandAnimator: {fileID: 0}
-  rightHandAnimator: {fileID: 0}
+  leftHandAnimator: {fileID: 2063000884}
+  rightHandAnimator: {fileID: 1494970686}
   opponent: {fileID: 382022297}
   isLeftHandOut: 0
   isRightHandOut: 0
@@ -5143,6 +5157,10 @@ PrefabInstance:
       value: Hand_R
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 5b3ac7532049d7744a83697ab74e8999, type: 2}
+    - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
@@ -5159,6 +5177,11 @@ GameObject:
 --- !u!4 &1494970685 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+  m_PrefabInstance: {fileID: 1494970683}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1494970686 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
   m_PrefabInstance: {fileID: 1494970683}
   m_PrefabAsset: {fileID: 0}
 --- !u!137 &1535377173 stripped
@@ -6044,6 +6067,53 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1790650103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1790650105}
+  - component: {fileID: 1790650104}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1790650104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790650103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 147a11559c092cc4fb7d9a13aa95e956, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurnManager
+  player: {fileID: 382022297}
+  opponent: {fileID: 892271678}
+  playersTurn: 0
+--- !u!4 &1790650105
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790650103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.15003, y: -6.7032, z: 7.6737}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1827222543
 GameObject:
   m_ObjectHideFlags: 0
@@ -6888,6 +6958,10 @@ PrefabInstance:
       value: Hand_L
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 2980750d85f6bd940a959fd9822fbbfb, type: 2}
+    - target: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
@@ -6929,6 +7003,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HandTarget
   owner: {fileID: 892271678}
   side: 1
+--- !u!95 &2063000884 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
+  m_PrefabInstance: {fileID: 2063000880}
+  m_PrefabAsset: {fileID: 0}
 --- !u!65 &2063000885
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7294,3 +7373,4 @@ SceneRoots:
   - {fileID: 208993627}
   - {fileID: 2006599581}
   - {fileID: 470464989}
+  - {fileID: 1790650105}
