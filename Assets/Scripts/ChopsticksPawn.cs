@@ -15,6 +15,7 @@ public class ChopsticksPawn : MonoBehaviour
     [SerializeField] private Animator rightHandAnimator;
 
     [SerializeField] private ChopsticksPawn opponent;
+    public ChopsticksPawn Opponent => opponent;
     
     [Header("Readonly - For Debugging")]
     [SerializeField] private Hand leftHand;
@@ -39,7 +40,7 @@ public class ChopsticksPawn : MonoBehaviour
         set
         {
             isMyTurn = value;
-            OnMyTurn?.Invoke(this);
+            if(isMyTurn) OnMyTurn?.Invoke(this);
         }
     }
 
@@ -50,8 +51,8 @@ public class ChopsticksPawn : MonoBehaviour
 
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
-    // Provides self reference, what side it attacked, and the attacking finger count
-    public Action<ChopsticksPawn, Hand> OnAttackedHand;
+    // Provides self reference, what side it attacked, and the attacking hand
+    public Action<ChopsticksPawn, Hand, Hand> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, Hand, Hand> OnSplitHand;
     // Provides self reference and the new total fingers per-hand
@@ -68,7 +69,8 @@ public class ChopsticksPawn : MonoBehaviour
         Right
     }
 
-    public struct Hand
+    [Serializable]
+    public class Hand
     {
         public HandSide handSide;
         public int fingers;
@@ -120,9 +122,9 @@ public class ChopsticksPawn : MonoBehaviour
         
         opponent.ReceiveAttack(targetHand, attackingHand.fingers);
         
-        //DeselectHand(); // Will be called by attack animation at the end
+        DeselectHand(); // Will be called by attack animation at the end
         
-        OnAttackedHand?.Invoke(this, targetHand);
+        OnAttackedHand?.Invoke(this, targetHand, attackingHand);
         OnMoveCompleted?.Invoke(this);
     }
 
@@ -166,8 +168,10 @@ public class ChopsticksPawn : MonoBehaviour
         Assert.IsFalse(targetHand.handSide == HandSide.None,"targetSide == HandSide.None");
         Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount > 0");
         
-            targetHand.fingers += attackingFingerCount;
-            targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
+        
+        
+        targetHand.fingers += attackingFingerCount;
+        targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
     }
 
     public void DeselectHand()

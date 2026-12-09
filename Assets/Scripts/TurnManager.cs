@@ -31,6 +31,7 @@ public class TurnManager : MonoBehaviour
     {
         playersTurn = !playersTurn;
         pawn.IsMyTurn = false;
+        pawn.OnMoveCompleted -= CompletedAction;
         TurnOrder();
     }
 
