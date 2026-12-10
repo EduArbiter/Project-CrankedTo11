@@ -53,9 +53,18 @@ MonoBehaviour:
   leftHandAnimator: {fileID: 2247762070114402111}
   rightHandAnimator: {fileID: 6403283675326949623}
   opponent: {fileID: 0}
+  leftHand:
+    handSide: 1
+    fingers: 1
+  rightHand:
+    handSide: 2
+    fingers: 1
   isLeftHandOut: 0
   isRightHandOut: 0
   isMyTurn: 0
+  currentHandSelected:
+    handSide: 0
+    fingers: 0
 --- !u!1 &2211494202280048357
 GameObject:
   m_ObjectHideFlags: 0
@@ -83,14 +92,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2211494202280048357}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0.19323304, y: 0.69089586, z: -0.1876421, w: 0.67090565}
   m_LocalPosition: {x: 0.9, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1026016177917686413}
   m_Father: {fileID: 4974241875191312180}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 91.682, z: -31.251}
 --- !u!114 &1074626462248080372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,8 +151,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.38684094, y: 0.4182378, z: 1.3425398}
-  m_Center: {x: 0.06316298, y: 0.10254496, z: 0.005083561}
+  m_Size: {x: 1.3085653, y: 0.4182378, z: 0.54011947}
+  m_Center: {x: 0.016621204, y: 0.10254437, z: -0.028488161}
 --- !u!1001 &700201141193610598
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -170,19 +179,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.67090815
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.19323386
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.6908925
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.1876445
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -190,11 +199,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 91.682
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -31.251
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -6059767976234527325, guid: f8e1dd25be1c8bb48a42ed780c3085f3, type: 3}
       propertyPath: m_Materials.Array.size
