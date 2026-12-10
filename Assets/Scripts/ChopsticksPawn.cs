@@ -15,7 +15,6 @@ public class ChopsticksPawn : MonoBehaviour
     [SerializeField] private Animator rightHandAnimator;
 
     [SerializeField] private ChopsticksPawn opponent;
-    public ChopsticksPawn Opponent => opponent;
     
     [Header("Readonly - For Debugging")]
     [SerializeField] private Hand leftHand;
@@ -40,7 +39,7 @@ public class ChopsticksPawn : MonoBehaviour
         set
         {
             isMyTurn = value;
-            if(isMyTurn) OnMyTurn?.Invoke(this);
+            OnMyTurn?.Invoke(this);
         }
     }
 
@@ -51,8 +50,8 @@ public class ChopsticksPawn : MonoBehaviour
 
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
-    // Provides self reference, what side it attacked, and the attacking hand
-    public Action<ChopsticksPawn, Hand, Hand> OnAttackedHand;
+    // Provides self reference, what side it attacked, and the attacking finger count
+    public Action<ChopsticksPawn, Hand> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, Hand, Hand> OnSplitHand;
     // Provides self reference and the new total fingers per-hand
@@ -69,8 +68,7 @@ public class ChopsticksPawn : MonoBehaviour
         Right
     }
 
-    [Serializable]
-    public class Hand
+    public struct Hand
     {
         public HandSide handSide;
         public int fingers;
@@ -84,6 +82,13 @@ public class ChopsticksPawn : MonoBehaviour
 
         leftHand.fingers = startingFingers;
         rightHand.fingers = startingFingers;
+    }
+
+    private void Start()
+    {
+        // anim from 5 to 1 at the start
+        PlayFingerAnimation(leftHandAnimator, 5, startingFingers);
+        PlayFingerAnimation(rightHandAnimator, 5, startingFingers);
     }
 
     private void OnValidate()
@@ -122,9 +127,9 @@ public class ChopsticksPawn : MonoBehaviour
         
         opponent.ReceiveAttack(targetHand, attackingHand.fingers);
         
-        DeselectHand(); // Will be called by attack animation at the end
+        //DeselectHand(); // Will be called by attack animation at the end
         
-        OnAttackedHand?.Invoke(this, targetHand, attackingHand);
+        OnAttackedHand?.Invoke(this, targetHand);
         OnMoveCompleted?.Invoke(this);
     }
 
@@ -132,7 +137,11 @@ public class ChopsticksPawn : MonoBehaviour
     {
         Assert.IsTrue(isMyTurn);
         Assert.IsTrue(initialHand.handSide != HandSide.None);
-        
+
+        // store previous count (for animation)
+        int previousInitialCount = initialHand.fingers;
+        int previousTargetCount = targetHand.fingers;
+
         // initial side is bigger -> split and initial side stays the larger side
         if (initialHand.fingers > targetHand.fingers)
         {
@@ -157,7 +166,13 @@ public class ChopsticksPawn : MonoBehaviour
             else
                 return false;
         }
-        
+
+        // animation
+        Animator initialAnimator = initialHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
+        Animator targetAnimator = targetHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
+        PlayFingerAnimation(initialAnimator, previousInitialCount, initialHand.fingers);
+        PlayFingerAnimation(targetAnimator, previousTargetCount, targetHand.fingers);
+
         OnSplitHand?.Invoke(this, initialHand, targetHand);
         OnMoveCompleted?.Invoke(this);
         return true;
@@ -167,11 +182,22 @@ public class ChopsticksPawn : MonoBehaviour
     {
         Assert.IsFalse(targetHand.handSide == HandSide.None,"targetSide == HandSide.None");
         Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount > 0");
-        
-        
-        
-        targetHand.fingers += attackingFingerCount;
-        targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
+
+        // store previous fingers count
+        int previousCount = targetHand.fingers;
+
+            targetHand.fingers += attackingFingerCount;
+            targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
+
+        // play animation
+        if (targetHand.handSide == HandSide.Left)
+        {
+            PlayFingerAnimation(leftHandAnimator, previousCount, targetHand.fingers);
+        }
+        else if (targetHand.handSide == HandSide.Right)
+        {
+            PlayFingerAnimation(rightHandAnimator, previousCount, targetHand.fingers);
+        }
     }
 
     public void DeselectHand()
@@ -188,5 +214,20 @@ public class ChopsticksPawn : MonoBehaviour
         currentHandSelected.fingers = 0;
     }
 
-    
+    private void PlayFingerAnimation(Animator animator, int previousCount, int newCount)
+    {
+        if (previousCount == newCount)
+            return;
+
+        int stateHash = Animator.StringToHash( $"Base Layer.{previousCount}to{newCount}");
+
+        if (!animator.HasState(0, stateHash))
+        {
+            Debug.Log( $"missing anim: {previousCount}to{newCount}");
+
+            return;
+        }
+
+        animator.CrossFade(stateHash, 0.05f, 0, 0f);
+    }
 }
