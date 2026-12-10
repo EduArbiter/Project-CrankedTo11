@@ -119,8 +119,8 @@ public sealed class ChoppedAI : MonoBehaviour
 
         // Fallback matching RatingManager's formula if reference is unassigned
         int mod = action == RatingManager.ActionTaken.Attacked ? 2 : (action == RatingManager.ActionTaken.Merged ? 1 : -10);
-        int l = ((after.AILeft * 2) - 4) * Math.Abs((after.AILeft * 2) - 4);
-        int r = ((after.AIRight * 2) - 4) * Math.Abs((after.AIRight * 2) - 4);
+        int l = ((after.AILeft * 2) - 3) * Math.Abs((after.AILeft * 2) - 3);
+        int r = ((after.AIRight * 2) - 3) * Math.Abs((after.AIRight * 2) - 3);
         return mod + l + r;
     }
 

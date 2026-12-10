@@ -197,6 +197,17 @@ public class ChopsticksPawn : MonoBehaviour
                 OnRevivedHand?.Invoke(this, targetHand.fingers);
             }
         }
+        else if (initialHand.fingers == targetHand.fingers)
+        {
+            if (targetHand.fingers + initialHand.fingers < maxFingers)
+            {
+                targetHand.fingers += initialHand.fingers;
+                initialHand.fingers = 0;
+                isMerge = true;
+                SetHandOut(initialHand.handSide, true);
+                OnHandDeactivated?.Invoke(this, initialHand.handSide);
+            }
+        }
         // initial side is smaller -> gives all it can to the target side
         else if (initialHand.fingers < targetHand.fingers)
         {

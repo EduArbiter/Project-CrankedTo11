@@ -14,9 +14,9 @@ public class RatingManager : MonoBehaviour
     [SerializeField] private PawnRating opponentRating;
 
     [Header("Rating Modifiers")] 
-    [SerializeField] private const int Attacked = 2;
-    [SerializeField] private const int Merged = 1;
-    [SerializeField] private const int Split = -10;
+    [SerializeField] private int Attacked = 2;
+    [SerializeField] private int Merged = 1;
+    [SerializeField] private int Split = -10;
 
     [Serializable]
     private struct PawnRating
@@ -81,8 +81,8 @@ public class RatingManager : MonoBehaviour
         }
 
         // Make up some formula that rewards high finger counts and punishes low ones
-        int leftHandChange = ((leftFingers * 2) - 4) * Math.Abs((leftFingers * 2) - 4);
-        int rightHandChange = ((rightFingers * 2) - 4) * Math.Abs((rightFingers * 2) - 4);
+        int leftHandChange = ((leftFingers * 2) - 3) * Math.Abs((leftFingers * 2) - 3);
+        int rightHandChange = ((rightFingers * 2) - 3) * Math.Abs((rightFingers * 2) - 3);
 
         ratingChange += leftHandChange + rightHandChange;
 

@@ -13,17 +13,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private HandTarget[] handTargets;
 
     private HandTarget hoveredHand;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
+    
     // Update is called once per frame
     void Update()
     {
-       
         if(chopsticksPawn.IsMyTurn)
         {
             if (Keyboard.current.aKey.wasPressedThisFrame)
@@ -139,11 +132,14 @@ public class PlayerController : MonoBehaviour
     
     private bool CanSplit(ChopsticksPawn.Hand initial, ChopsticksPawn.Hand target)
     {
-        if (initial == target || initial.fingers <= 0 || initial.fingers == target.fingers)
+        if (initial == target || initial.fingers <= 0)
             return false;
 
         if (initial.fingers > target.fingers)
             return (initial.fingers - target.fingers) > 1;
+
+        if (initial.fingers == target.fingers)
+            return (initial.fingers + target.fingers) < 5;
 
         return (initial.fingers + target.fingers) < chopsticksPawn.MaxFingers;
     }
