@@ -50,10 +50,12 @@ public class ChopsticksPawn : MonoBehaviour
 
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
-    // Provides self reference, what side it attacked, and the attacking finger count
-    public Action<ChopsticksPawn, Hand> OnAttackedHand;
+    // Provides self reference, the attacking hand and defending hand
+    public Action<ChopsticksPawn, Hand, Hand> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, Hand, Hand> OnSplitHand;
+    // Provides self reference and the hand we combined into
+    public Action<ChopsticksPawn, Hand> OnMergeHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, int> OnRevivedHand;
     // Tells external scripts when it is this pawn's turn to act
@@ -129,7 +131,7 @@ public class ChopsticksPawn : MonoBehaviour
         
         //DeselectHand(); // Will be called by attack animation at the end
         
-        OnAttackedHand?.Invoke(this, targetHand);
+        OnAttackedHand?.Invoke(this, targetHand, attackingHand);
         OnMoveCompleted?.Invoke(this);
     }
 
@@ -154,6 +156,8 @@ public class ChopsticksPawn : MonoBehaviour
 
             initialHand.fingers -= fingersToSwap;
             targetHand.fingers += fingersToSwap;
+            
+            OnSplitHand?.Invoke(this, initialHand, targetHand);
         }
         // initial side is smaller -> gives all it can to the target side
         else if (initialHand.fingers < targetHand.fingers)
@@ -162,6 +166,8 @@ public class ChopsticksPawn : MonoBehaviour
             {
                 targetHand.fingers += initialHand.fingers;
                 initialHand.fingers = 0;
+
+                OnMergeHand?.Invoke(this, targetHand);
             }
             else
                 return false;
@@ -172,8 +178,7 @@ public class ChopsticksPawn : MonoBehaviour
         Animator targetAnimator = targetHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
         PlayFingerAnimation(initialAnimator, previousInitialCount, initialHand.fingers);
         PlayFingerAnimation(targetAnimator, previousTargetCount, targetHand.fingers);
-
-        OnSplitHand?.Invoke(this, initialHand, targetHand);
+        
         OnMoveCompleted?.Invoke(this);
         return true;
     }
