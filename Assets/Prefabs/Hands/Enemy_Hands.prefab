@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &6541625733945848914
+--- !u!1001 &8841684763299094566
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 770278463335483637, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
       propertyPath: m_Name
-      value: Player_Hands
+      value: Enemy_Hands
       objectReference: {fileID: 0}
     - target: {fileID: 4974241875191312180, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
       propertyPath: m_LocalPosition.x

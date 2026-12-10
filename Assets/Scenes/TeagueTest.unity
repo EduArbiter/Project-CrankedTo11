@@ -256,6 +256,11 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &795147080 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8071415199171864787, guid: dba44db55433eff4983c2d52611f81da, type: 3}
+  m_PrefabInstance: {fileID: 2950333622088788310}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &845344236
 GameObject:
   m_ObjectHideFlags: 0
@@ -543,6 +548,11 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &1903975572 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5798404157976853671, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+  m_PrefabInstance: {fileID: 7958550626116729259}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2950333622088788310
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -602,19 +612,59 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8071415199171864787, guid: dba44db55433eff4983c2d52611f81da, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2950333622088788313}
   m_SourcePrefab: {fileID: 100100000, guid: dba44db55433eff4983c2d52611f81da, type: 3}
 --- !u!114 &2950333622088788311 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 687551249657262750, guid: dba44db55433eff4983c2d52611f81da, type: 3}
   m_PrefabInstance: {fileID: 2950333622088788310}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 795147080}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 532c09c39c30e6447b2bc60c2a68d24c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChopsticksPawn
+--- !u!114 &2950333622088788312 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8384064648452060114, guid: dba44db55433eff4983c2d52611f81da, type: 3}
+  m_PrefabInstance: {fileID: 2950333622088788310}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
+--- !u!114 &2950333622088788313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795147080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0673efc8713e45641ab4b502c29aff64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChoppedAI
+  pauseBetweenActions: 1
+  difficulty: 5
+  pawn: {fileID: 2950333622088788311}
+--- !u!114 &2950333622088788314 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8423483243463469302, guid: dba44db55433eff4983c2d52611f81da, type: 3}
+  m_PrefabInstance: {fileID: 2950333622088788310}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
 --- !u!1001 &7958550626116729259
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -672,21 +722,66 @@ PrefabInstance:
       value: Player_Hands
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 5806839672346224055, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+    - {fileID: 927766970852070246, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5798404157976853671, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7958550626116729263}
   m_SourcePrefab: {fileID: 100100000, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
 --- !u!114 &7958550626116729260 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3022426314737592042, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
   m_PrefabInstance: {fileID: 7958550626116729259}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1903975572}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 532c09c39c30e6447b2bc60c2a68d24c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChopsticksPawn
+--- !u!114 &7958550626116729261 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6062217698831329190, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+  m_PrefabInstance: {fileID: 7958550626116729259}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
+--- !u!114 &7958550626116729262 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6097106303787744386, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+  m_PrefabInstance: {fileID: 7958550626116729259}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
+--- !u!114 &7958550626116729263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1903975572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11d44ab9b2c8db478f9d62f0c1b8e27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  chopsticksPawn: {fileID: 7958550626116729260}
+  handTargets:
+  - {fileID: 7958550626116729262}
+  - {fileID: 7958550626116729261}
+  - {fileID: 2950333622088788314}
+  - {fileID: 2950333622088788312}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

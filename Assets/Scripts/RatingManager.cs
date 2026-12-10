@@ -18,6 +18,7 @@ public class RatingManager : MonoBehaviour
     [SerializeField] private const int Merged = 1;
     [SerializeField] private const int Split = -10;
 
+    [Serializable]
     private struct PawnRating
     {
         public ChopsticksPawn pawn;
@@ -34,6 +35,9 @@ public class RatingManager : MonoBehaviour
 
     private void Start()
     {
+        playerRating.pawn = player;
+        opponentRating.pawn = opponent;
+        
         player.OnAttackedHand += PawnAttacked;
         player.OnMergeHand += PawnMerged;
         player.OnSplitHand += PawnSplit;
@@ -45,7 +49,7 @@ public class RatingManager : MonoBehaviour
         opponent.OnMoveCompleted += PawnCompletedTurn;
     }
 
-    private void CalculateTurnRating(PawnRating pawnRating)
+    private void CalculateTurnRating(ref PawnRating pawnRating)
     {
         int ratingChange = CalculateRatingChange(pawnRating.pawn, pawnRating.lastActionTaken);
 
@@ -53,6 +57,11 @@ public class RatingManager : MonoBehaviour
     }
     
     private int CalculateRatingChange(ChopsticksPawn pawn, ActionTaken action)
+    {
+        return CalculateRatingChange(pawn.LeftFingers, pawn.RightFingers, action);
+    }
+
+    private int CalculateRatingChange(int leftFingers, int rightFingers, ActionTaken action)
     {
         int ratingChange = 0;
 
@@ -72,8 +81,8 @@ public class RatingManager : MonoBehaviour
         }
 
         // Make up some formula that rewards high finger counts and punishes low ones
-        int leftHandChange = ((pawn.LeftFingers * 2) - 4) * Math.Abs((pawn.LeftFingers * 2) - 4);
-        int rightHandChange = ((pawn.RightFingers * 2) - 4) * Math.Abs((pawn.RightFingers * 2) - 4);
+        int leftHandChange = ((leftFingers * 2) - 4) * Math.Abs((leftFingers * 2) - 4);
+        int rightHandChange = ((rightFingers * 2) - 4) * Math.Abs((rightFingers * 2) - 4);
 
         ratingChange += leftHandChange + rightHandChange;
 
@@ -83,6 +92,11 @@ public class RatingManager : MonoBehaviour
     public int QueryRatingChange(ChopsticksPawn pawn, ActionTaken action)
     {
         return CalculateRatingChange(pawn, action);
+    }
+
+    public int QueryRatingChange(int leftFingers, int rightFingers, ActionTaken action)
+    {
+        return CalculateRatingChange(leftFingers, rightFingers, action);
     }
 
     private void PawnAttacked(ChopsticksPawn pawn, Hand attackerHand, Hand defenderHand)
@@ -106,11 +120,11 @@ public class RatingManager : MonoBehaviour
 
         if (pawn == player)
         {
-            CalculateTurnRating(playerRating);
+            CalculateTurnRating(ref playerRating);
         }
         else
         {
-            CalculateTurnRating(opponentRating);
+            CalculateTurnRating(ref opponentRating);
         }
     }
 

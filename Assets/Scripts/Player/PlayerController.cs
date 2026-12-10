@@ -55,7 +55,7 @@ public class PlayerController : MonoBehaviour
     private void SelectHand(ChopsticksPawn.Hand hand)
     {
         if (!chopsticksPawn.IsMyTurn) return;
-        if (hand.fingers <= 0) return;
+        if (hand.fingers <= 0 || chopsticksPawn.IsHandOut(hand.handSide)) return;
 
         chopsticksPawn.DeselectHand();
         chopsticksPawn.SelectHand(hand);
@@ -65,7 +65,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMouseClick()
     {
-        if (chopsticksPawn.currentHandSelected.handSide == HandSide.None)
+        HandSide selectedSide = chopsticksPawn.currentHandSelected?.handSide ?? HandSide.None;
+        if (selectedSide == HandSide.None)
         {
             Debug.Log("No hand selected");
             return;
@@ -135,13 +136,23 @@ public class PlayerController : MonoBehaviour
             target.Highlight.SetHighlight(GetHighlightState(target));
         }
     }
+    
+    private bool CanSplit(ChopsticksPawn.Hand initial, ChopsticksPawn.Hand target)
+    {
+        if (initial == target || initial.fingers <= 0 || initial.fingers == target.fingers)
+            return false;
 
+        if (initial.fingers > target.fingers)
+            return (initial.fingers - target.fingers) > 1;
+
+        return (initial.fingers + target.fingers) < chopsticksPawn.MaxFingers;
+    }
     private HighlightState GetHighlightState(HandTarget target)
     {
         if (!chopsticksPawn.IsMyTurn)
             return HighlightState.None;
 
-        HandSide selectedSide = chopsticksPawn.currentHandSelected.handSide;
+        HandSide selectedSide = chopsticksPawn.currentHandSelected?.handSide ?? HandSide.None;
 
         if (selectedSide == HandSide.None)
             return target == hoveredHand ? HighlightState.Invalid : HighlightState.None;
@@ -159,7 +170,12 @@ public class PlayerController : MonoBehaviour
                 return HighlightState.Invalid;
 
             if (isOwnHand)
-                return HighlightState.Split;
+            {
+                ChopsticksPawn.Hand selected = chopsticksPawn.currentHandSelected;
+                ChopsticksPawn.Hand targetHand = target.GetHand();
+                bool canSplit = selected != null && targetHand != null && CanSplit(selected, targetHand);
+                return canSplit ? HighlightState.Split : HighlightState.Invalid;
+            }
 
             if (target.GetHand().fingers <= 0)
                 return HighlightState.Invalid;

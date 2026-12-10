@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -7,6 +8,7 @@ public class ChopsticksPawn : MonoBehaviour
     [Header("Settings")] 
     [SerializeField] private int startingFingers = 1;
     [SerializeField] private int maxFingers = 5;
+    public int MaxFingers => maxFingers;
 
     [Header("References")] 
     [SerializeField] private GameObject leftHandObject;
@@ -15,6 +17,7 @@ public class ChopsticksPawn : MonoBehaviour
     [SerializeField] private Animator rightHandAnimator;
 
     [SerializeField] private ChopsticksPawn opponent;
+    public ChopsticksPawn Opponent => opponent;
     
     [Header("Readonly - For Debugging")]
     [SerializeField] private Hand leftHand;
@@ -39,25 +42,30 @@ public class ChopsticksPawn : MonoBehaviour
         set
         {
             isMyTurn = value;
-            OnMyTurn?.Invoke(this);
+            if (isMyTurn)
+            {
+                DeselectHand();
+                OnMyTurn?.Invoke(this);
+            }
         }
     }
-
-    public bool IsLeftHandOut => isLeftHandOut;
-    public bool IsRightHandOut => isRightHandOut;
+    
+    public bool IsHandOut(HandSide side) => side == HandSide.Left ? isLeftHandOut : side == HandSide.Right && isRightHandOut;
+    
+    public bool IsBothHandsOut => isLeftHandOut && isRightHandOut;
 
     public Hand currentHandSelected;
 
     // Provides self reference and what hand was deactivated
     public Action<ChopsticksPawn, HandSide> OnHandDeactivated;
-    // Provides self reference, the attacking hand and defending hand
+    // Provides self reference, what side it attacked, and the attacking hand
     public Action<ChopsticksPawn, Hand, Hand> OnAttackedHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, Hand, Hand> OnSplitHand;
-    // Provides self reference and the hand we combined into
-    public Action<ChopsticksPawn, Hand> OnMergeHand;
     // Provides self reference and the new total fingers per-hand
     public Action<ChopsticksPawn, int> OnRevivedHand;
+    // provides self reference and the merged hand
+    public Action<ChopsticksPawn, Hand> OnMergeHand;
     // Tells external scripts when it is this pawn's turn to act
     public Action<ChopsticksPawn> OnMyTurn;
     // Tells external scripts when this pawn has taken its action
@@ -70,7 +78,8 @@ public class ChopsticksPawn : MonoBehaviour
         Right
     }
 
-    public struct Hand
+    [Serializable]
+    public class Hand
     {
         public HandSide handSide;
         public int fingers;
@@ -78,7 +87,7 @@ public class ChopsticksPawn : MonoBehaviour
 
     private void Awake()
     {
-        // initialize hand 
+        // initialise hand 
         leftHand.handSide = HandSide.Left;
         rightHand.handSide = HandSide.Right;
 
@@ -114,18 +123,35 @@ public class ChopsticksPawn : MonoBehaviour
     public void SelectHand(Hand hand)
     {
         Assert.IsTrue(isMyTurn);
+        if (hand == null) return;
+
+        bool isOwnHand = hand == leftHand || hand == rightHand;
+        if (isOwnHand)
+        {
+            if (hand.fingers > 0)
+            {
+                currentHandSelected = hand;
+            }
+            return;
+        }
         
-        if (currentHandSelected.handSide != HandSide.None)
+        if (currentHandSelected != null && currentHandSelected.handSide != HandSide.None)
         {
             AttackHand(hand, currentHandSelected);
         }
-        
-        currentHandSelected = hand;
     }
 
     public void AttackHand(Hand targetHand, Hand attackingHand)
     {
         Assert.IsTrue(isMyTurn);
+        Assert.IsNotNull(targetHand);
+        Assert.IsNotNull(attackingHand);
+
+        if (attackingHand.fingers <= 0 || IsHandOut(attackingHand.handSide))
+            return;
+
+        if (targetHand.fingers <= 0 || opponent.IsHandOut(targetHand.handSide))
+            return;
         
         opponent.ReceiveAttack(targetHand, attackingHand.fingers);
         
@@ -140,9 +166,13 @@ public class ChopsticksPawn : MonoBehaviour
         Assert.IsTrue(isMyTurn);
         Assert.IsTrue(initialHand.handSide != HandSide.None);
 
+        if (initialHand == targetHand || initialHand.fingers <= 0)
+            return false;
+
         // store previous count (for animation)
         int previousInitialCount = initialHand.fingers;
         int previousTargetCount = targetHand.fingers;
+        bool isMerge = false;
 
         // initial side is bigger -> split and initial side stays the larger side
         if (initialHand.fingers > targetHand.fingers)
@@ -154,31 +184,48 @@ public class ChopsticksPawn : MonoBehaviour
             // Get the number of fingers that we need to swap hands
             int fingersToSwap = initialHand.fingers - halfFingers;
 
+            if (fingersToSwap <= 0)
+                return false;
+
             initialHand.fingers -= fingersToSwap;
             targetHand.fingers += fingersToSwap;
-            
-            OnSplitHand?.Invoke(this, initialHand, targetHand);
+
+            if (previousTargetCount == 0 && targetHand.fingers > 0)
+            {
+                DeselectHand();
+                SetHandOut(targetHand.handSide, false);
+                OnRevivedHand?.Invoke(this, targetHand.fingers);
+            }
         }
         // initial side is smaller -> gives all it can to the target side
         else if (initialHand.fingers < targetHand.fingers)
         {
-            if (targetHand.fingers + initialHand.fingers < 5)
+            if (targetHand.fingers + initialHand.fingers < maxFingers)
             {
                 targetHand.fingers += initialHand.fingers;
                 initialHand.fingers = 0;
+                isMerge = true;
 
-                OnMergeHand?.Invoke(this, targetHand);
+                SetHandOut(initialHand.handSide, true);
+                OnHandDeactivated?.Invoke(this, initialHand.handSide);
             }
             else
                 return false;
         }
+        else
+            return false;
 
         // animation
         Animator initialAnimator = initialHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
         Animator targetAnimator = targetHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
         PlayFingerAnimation(initialAnimator, previousInitialCount, initialHand.fingers);
         PlayFingerAnimation(targetAnimator, previousTargetCount, targetHand.fingers);
-        
+
+        if (isMerge)
+            OnMergeHand?.Invoke(this, targetHand);
+        else
+            OnSplitHand?.Invoke(this, initialHand, targetHand);
+
         OnMoveCompleted?.Invoke(this);
         return true;
     }
@@ -186,27 +233,40 @@ public class ChopsticksPawn : MonoBehaviour
     public void ReceiveAttack(Hand targetHand, int attackingFingerCount)
     {
         Assert.IsFalse(targetHand.handSide == HandSide.None,"targetSide == HandSide.None");
-        Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount > 0");
+        Assert.IsTrue(attackingFingerCount > 0, "attackingFingerCount =< 0");
 
         // store previous fingers count
         int previousCount = targetHand.fingers;
+        int rawTotal = previousCount + attackingFingerCount;
+        int animCount = Mathf.Clamp(rawTotal, 0, maxFingers);
 
-            targetHand.fingers += attackingFingerCount;
-            targetHand.fingers = Mathf.Clamp(targetHand.fingers, 0, maxFingers);
+        // Play animation
+        Animator targetAnimator = targetHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
 
-        // play animation
-        if (targetHand.handSide == HandSide.Left)
+        if (rawTotal >= maxFingers)
         {
-            PlayFingerAnimation(leftHandAnimator, previousCount, targetHand.fingers);
+            targetHand.fingers = 0;
+            SetHandOut(targetHand.handSide, true);
+            OnHandDeactivated?.Invoke(this, targetHand.handSide);
+            PlayFingerAnimation(targetAnimator, previousCount, 0);
         }
-        else if (targetHand.handSide == HandSide.Right)
+        else
         {
-            PlayFingerAnimation(rightHandAnimator, previousCount, targetHand.fingers);
+            targetHand.fingers = rawTotal;
+            PlayFingerAnimation(targetAnimator, previousCount, rawTotal);
         }
+    }
+    
+    private void SetHandOut(HandSide side, bool isOut)
+    {
+        if (side == HandSide.Left) isLeftHandOut = isOut;
+        else if (side == HandSide.Right) isRightHandOut = isOut;
     }
 
     public void DeselectHand()
     {
+        if (currentHandSelected == null) return;
+
         if (currentHandSelected.handSide == HandSide.Left)
         {
             // leftHandAnimator.SetBool(isSelectedHash, false);
@@ -215,24 +275,142 @@ public class ChopsticksPawn : MonoBehaviour
         {
             // rightHandAnimator.SetBool(isSelectedHash, false);
         }
-        currentHandSelected.handSide =  HandSide.None;
-        currentHandSelected.fingers = 0;
+
+        currentHandSelected = null;
     }
+    
+    public BoardState ToBoardState()
+    {
+        Assert.IsNotNull(opponent, "Opponent reference missing on ChopsticksPawn");
+        return new BoardState(
+            LeftFingers,
+            RightFingers,
+            opponent.LeftFingers,
+            opponent.RightFingers,
+            maxFingers
+        );
+    }
+
+    public void PreviewMoveSelection(in ChopsticksMove move)
+    {
+        Hand fromHand = move.FromHand == 0 ? leftHand : rightHand;
+        SelectHand(fromHand);
+    }
+
+    public void ExecuteMove(in ChopsticksMove move)
+    {
+        Hand fromHand = move.FromHand == 0 ? leftHand : rightHand;
+
+        if (!move.IsSplit)
+        {
+            Hand targetHand = move.ToHand == 0 ? opponent.LeftHand : opponent.RightHand;
+            AttackHand(targetHand, fromHand);
+        }
+        else
+        {
+            Hand targetHand = move.ToHand == 0 ? leftHand : rightHand;
+            bool succeeded = SplitHand(targetHand, fromHand);
+            Assert.IsTrue(succeeded, "AI attempted an illegal split move");
+        }
+    }
+
+    private Coroutine leftAnimRoutine;
+    private Coroutine rightAnimRoutine;
 
     private void PlayFingerAnimation(Animator animator, int previousCount, int newCount)
     {
-        if (previousCount == newCount)
+        if (animator == null || previousCount == newCount)
             return;
 
-        int stateHash = Animator.StringToHash( $"Base Layer.{previousCount}to{newCount}");
-
-        if (!animator.HasState(0, stateHash))
+        if (animator == leftHandAnimator && leftAnimRoutine != null)
         {
-            Debug.Log( $"missing anim: {previousCount}to{newCount}");
+            StopCoroutine(leftAnimRoutine);
+            leftAnimRoutine = null;
+        }
+        else if (animator == rightHandAnimator && rightAnimRoutine != null)
+        {
+            StopCoroutine(rightAnimRoutine);
+            rightAnimRoutine = null;
+        }
 
+        // Play direct clip if it exists in the Animator (e.g. 5to1, 2to4)
+        int directHash = Animator.StringToHash($"Base Layer.{previousCount}to{newCount}");
+        if (animator.HasState(0, directHash))
+        {
+            animator.CrossFade(directHash, 0.05f, 0, 0f);
             return;
         }
 
-        animator.CrossFade(stateHash, 0.05f, 0, 0f);
+        if (animator == leftHandAnimator)
+            leftAnimRoutine = StartCoroutine(StepFingerAnimationRoutine(animator, previousCount, newCount));
+        else if (animator == rightHandAnimator)
+            rightAnimRoutine = StartCoroutine(StepFingerAnimationRoutine(animator, previousCount, newCount));
+    }
+
+   private IEnumerator StepFingerAnimationRoutine(Animator animator, int currentCount, int targetCount)
+    {
+        const float crossFadeDuration = 0.05f;
+
+        // Knockout from an attack (targetCount == 0 while currently > 0): climb to 4, then play 4to0
+        bool isKnockout = targetCount == 0 && currentCount > 0;
+        int climbTarget = isKnockout ? maxFingers - 1 : targetCount;
+
+        // If we need to go down (e.g. 4->2 or 2->1) or open from 0 (0->1/0->2) and lack downward/0to1 clips,
+        // reset to 1 via 5to1 first so we can climb upward using existing clips.
+        if (!isKnockout && (climbTarget < currentCount || currentCount == 0))
+        {
+            int directCheck = Animator.StringToHash($"Base Layer.{currentCount}to{climbTarget}");
+            if (!animator.HasState(0, directCheck))
+            {
+                int resetHash = Animator.StringToHash($"Base Layer.{maxFingers}to1");
+                if (animator.HasState(0, resetHash))
+                {
+                    animator.CrossFade(resetHash, crossFadeDuration, 0, 0f);
+                    yield return null;
+
+                    AnimatorStateInfo resetInfo = animator.IsInTransition(0)
+                        ? animator.GetNextAnimatorStateInfo(0)
+                        : animator.GetCurrentAnimatorStateInfo(0);
+
+                    float resetWait = resetInfo.length - crossFadeDuration;
+                    if (resetWait > 0f) yield return new WaitForSeconds(resetWait);
+
+                    currentCount = 1;
+                }
+            }
+        }
+
+        int step = climbTarget > currentCount ? 1 : -1;
+
+        while (currentCount != climbTarget)
+        {
+            int nextCount = currentCount + step;
+            int stateHash = Animator.StringToHash($"Base Layer.{currentCount}to{nextCount}");
+
+            if (!animator.HasState(0, stateHash))
+            {
+                Debug.Log($"missing anim: {currentCount}to{nextCount}");
+                yield break;
+            }
+
+            animator.CrossFade(stateHash, crossFadeDuration, 0, 0f);
+            yield return null;
+
+            AnimatorStateInfo stateInfo = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : animator.GetCurrentAnimatorStateInfo(0);
+
+            float waitTime = stateInfo.length - crossFadeDuration;
+            if (waitTime > 0f) yield return new WaitForSeconds(waitTime);
+
+            currentCount = nextCount;
+        }
+
+        if (isKnockout)
+        {
+            int knockoutHash = Animator.StringToHash("Base Layer.4to0");
+            if (animator.HasState(0, knockoutHash))
+                animator.CrossFade(knockoutHash, crossFadeDuration, 0, 0f);
+        }
     }
 }

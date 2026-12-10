@@ -9,7 +9,7 @@ public sealed class AIDifficultyProfile : ScriptableObject
     public int lookaheadDepth = 2;
 
     [Header("Personality & Risk")]
-    [Tooltip("0 = Purely tries to win, 1 = Prioritizes crowd-pleasing risks over safety.")]
+    [Tooltip("0 = Purely tries to win, 1 = Prioritises crowd-pleasing risks over safety.")]
     [Range(0f, 1f)]
     public float showmanshipWeight = 0.5f;
 

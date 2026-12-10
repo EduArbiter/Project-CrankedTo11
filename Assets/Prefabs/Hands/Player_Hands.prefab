@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &8841684763299094566
+--- !u!1001 &6541625733945848914
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -8,13 +8,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 78070497618856799, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.9
-      objectReference: {fileID: 0}
     - target: {fileID: 770278463335483637, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
       propertyPath: m_Name
-      value: Enemy_Hands
+      value: Player_Hands
       objectReference: {fileID: 0}
     - target: {fileID: 4974241875191312180, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -56,12 +52,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6729295361253277070, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.9
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 747188625794585061, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
+    - {fileID: 6208373537751639860, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 64630f586a2b8db4f805d4be7489243a, type: 3}
