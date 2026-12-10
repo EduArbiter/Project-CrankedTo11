@@ -256,6 +256,60 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &250466204
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 250466206}
+  - component: {fileID: 250466205}
+  m_Layer: 0
+  m_Name: RatingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &250466205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 250466204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 398972a71215bdd4e81567c2412ceab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RatingManager
+  player: {fileID: 7958550626116729260}
+  opponent: {fileID: 2950333622088788311}
+  playerRating:
+    pawn: {fileID: 7958550626116729260}
+    rating: 0
+    lastActionTaken: 0
+  opponentRating:
+    pawn: {fileID: 2950333622088788311}
+    rating: 0
+    lastActionTaken: 0
+--- !u!4 &250466206
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 250466204}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.01512, y: 3.27501, z: -7.83127}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &795147080 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8071415199171864787, guid: dba44db55433eff4983c2d52611f81da, type: 3}
@@ -651,9 +705,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0673efc8713e45641ab4b502c29aff64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChoppedAI
+  difficultyProfile: {fileID: 11400000, guid: d7ecc14724e059d428db48cfdc5fb661, type: 2}
   pauseBetweenActions: 1
-  difficulty: 5
   pawn: {fileID: 2950333622088788311}
+  ratingManager: {fileID: 250466205}
 --- !u!114 &2950333622088788314 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8423483243463469302, guid: dba44db55433eff4983c2d52611f81da, type: 3}
@@ -792,3 +847,4 @@ SceneRoots:
   - {fileID: 7958550626116729259}
   - {fileID: 2950333622088788310}
   - {fileID: 845344238}
+  - {fileID: 250466206}

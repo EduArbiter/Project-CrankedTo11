@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 712d05dc69f22424595784c7d4bd52b7, type: 3}
   m_Name: TestingDifficulty
   m_EditorClassIdentifier: Assembly-CSharp::AIDifficultyProfile
-  lookaheadDepth: 2
+  lookaheadDepth: 1
   showmanshipWeight: 0.5
-  decisionNoise: 0.15
-  panicThreshold: 0.75
+  decisionNoise: 1
+  panicThreshold: 1
