@@ -12,11 +12,26 @@ public class PlayerController : MonoBehaviour
     [Header("Hand Targets")]
     [SerializeField] private HandTarget[] handTargets;
 
+    [Header("UI")]
+    [SerializeField] private GameObject pauseUI;
+
     private HandTarget hoveredHand;
-    
+
     // Update is called once per frame
     void Update()
     {
+        if (GameSceneManager.IsTransitioning)
+            return;
+
+        if (Keyboard.current.pKey.wasPressedThisFrame || Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            ShowPauseUI();
+            return;
+        }
+
+        if (GameSceneManager.IsPausing)
+            return;
+
         if(chopsticksPawn.IsMyTurn)
         {
             if (Keyboard.current.aKey.wasPressedThisFrame)
@@ -184,5 +199,12 @@ public class PlayerController : MonoBehaviour
             return HighlightState.Selected;
 
         return HighlightState.None;
+    }
+
+    private void ShowPauseUI()
+    {
+        pauseUI.SetActive(!pauseUI.activeSelf);
+        GameSceneManager.IsPausing = pauseUI.activeSelf;
+        Time.timeScale = pauseUI.activeSelf ? 0f : 1f;
     }
 }
