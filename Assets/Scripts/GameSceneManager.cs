@@ -51,7 +51,7 @@ public class GameSceneManager : MonoBehaviour
 
         if (gameResultDisplay == null)
         {
-            gameResultDisplay = FindObjectOfType<GameResultDisplay>();
+            gameResultDisplay = Object.FindFirstObjectByType<GameResultDisplay>();
         }
 
         if (gameResultDisplay != null)
@@ -129,7 +129,14 @@ public class GameSceneManager : MonoBehaviour
 
     public void OnExitButtonClick()
     {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#elif UNITY_WEBGL
+        Screen.fullScreen = false;
+        OnBackToMainButtonClick();
+#else
         Application.Quit();
+#endif
     }
 
     private IEnumerator Fade(float startAlpha, float endAlpha, bool hideFade)
