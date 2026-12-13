@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class TurnManager : MonoBehaviour
@@ -32,6 +33,13 @@ public class TurnManager : MonoBehaviour
         playersTurn = !playersTurn;
         pawn.IsMyTurn = false;
         pawn.OnMoveCompleted -= CompletedAction;
+        StartCoroutine(WaitSecondsBetweenTurns(2.5f));
+    }
+
+    IEnumerator WaitSecondsBetweenTurns(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+
         TurnOrder();
     }
 
