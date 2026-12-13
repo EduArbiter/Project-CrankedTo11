@@ -725,22 +725,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   chopsticksPawn: {fileID: 149192699}
   handTargets:
-  - {fileID: 2041793702}
+  - {fileID: 790572180}
   - {fileID: 1987028000}
-  - {fileID: 179294670}
+  - {fileID: 935354856}
   - {fileID: 950581374}
   pauseUI: {fileID: 1360250238}
---- !u!114 &179294670 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8423483243463469302, guid: dba44db55433eff4983c2d52611f81da, type: 3}
-  m_PrefabInstance: {fileID: 1502999821}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
 --- !u!1 &198693816
 GameObject:
   m_ObjectHideFlags: 0
@@ -2764,6 +2753,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 883051595}
   m_LocalEulerAnglesHint: {x: 178.544, y: -98.143005, z: 92.233}
+--- !u!114 &790572180 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3921362161323960123, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
+  m_PrefabInstance: {fileID: 414171472}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
 --- !u!1 &792952500
 GameObject:
   m_ObjectHideFlags: 0
@@ -3391,6 +3391,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ddb6c0cc8dd79104bbdca76e4d41c735, type: 3}
   m_PrefabInstance: {fileID: 930171603}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &935354856 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1589777936693015375, guid: dba44db55433eff4983c2d52611f81da, type: 3}
+  m_PrefabInstance: {fileID: 1502999821}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
 --- !u!114 &950581374 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8384064648452060114, guid: dba44db55433eff4983c2d52611f81da, type: 3}
@@ -5021,7 +5032,7 @@ PrefabInstance:
       objectReference: {fileID: 149192699}
     - target: {fileID: 3702647288805655907, guid: dba44db55433eff4983c2d52611f81da, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.71
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3702647288805655907, guid: dba44db55433eff4983c2d52611f81da, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5734,6 +5745,7 @@ GameObject:
   - component: {fileID: 1790650104}
   - component: {fileID: 1790650106}
   - component: {fileID: 1790650107}
+  - component: {fileID: 1790650108}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -5810,6 +5822,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameSceneManager
   fadeImage: {fileID: 1023438685}
   fadeDuration: 1
+--- !u!114 &1790650108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790650103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2003ee526b6ff44aa2f5d02d9417e76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
+  playerCrowdAnimator: {fileID: 1293830674}
+  opponentCrowdAnimator: {fileID: 1973788014}
 --- !u!1 &1795040926
 GameObject:
   m_ObjectHideFlags: 0
@@ -6239,7 +6265,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1973788012}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 022a8385b206ec04f9235e83bfc09918, type: 2}
   m_CullingMode: 0
@@ -6436,17 +6462,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4e317a5748e7d4c42b0edaad8affe38e, type: 3}
   m_PrefabInstance: {fileID: 2006599581}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2041793702 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6097106303787744386, guid: c1a1cce697cd7e94cb784bca6144e7d4, type: 3}
-  m_PrefabInstance: {fileID: 414171472}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 150e37b1146c7a9469c191e9bfcd34d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HandTarget
 --- !u!1 &2108471874 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8071415199171864787, guid: dba44db55433eff4983c2d52611f81da, type: 3}

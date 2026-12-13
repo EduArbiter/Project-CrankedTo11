@@ -17,6 +17,8 @@ public class RatingManager : MonoBehaviour
     [SerializeField] private int Attacked = 2;
     [SerializeField] private int Merged = 1;
     [SerializeField] private int Split = -10;
+    
+    public static event Action<PawnType, int, int> OnRatingUpdate;
 
     [Serializable]
     private struct PawnRating
@@ -31,6 +33,12 @@ public class RatingManager : MonoBehaviour
         Merged,
         Split,
         Attacked
+    }
+
+    public enum PawnType
+    {
+        Player,
+        Opponent
     }
 
     private void Start()
@@ -49,11 +57,13 @@ public class RatingManager : MonoBehaviour
         opponent.OnMoveCompleted += PawnCompletedTurn;
     }
 
-    private void CalculateTurnRating(ref PawnRating pawnRating)
+    private int CalculateTurnRating(ref PawnRating pawnRating)
     {
         int ratingChange = CalculateRatingChange(pawnRating.pawn, pawnRating.lastActionTaken);
 
         pawnRating.rating += ratingChange;
+
+        return ratingChange;
     }
     
     private int CalculateRatingChange(ChopsticksPawn pawn, ActionTaken action)
@@ -81,8 +91,13 @@ public class RatingManager : MonoBehaviour
         }
 
         // Make up some formula that rewards high finger counts and punishes low ones
-        int leftHandChange = ((leftFingers * 2) - 3) * Math.Abs((leftFingers * 2) - 3);
-        int rightHandChange = ((rightFingers * 2) - 3) * Math.Abs((rightFingers * 2) - 3);
+        int leftHandChange = 0;
+        int rightHandChange = 0;
+        
+        if(leftFingers > 0)
+            leftHandChange = ((leftFingers * 2) - 3) * Math.Abs((leftFingers * 2) - 3);
+        if(rightFingers > 0)
+            rightHandChange = ((rightFingers * 2) - 3) * Math.Abs((rightFingers * 2) - 3);
 
         ratingChange += leftHandChange + rightHandChange;
 
@@ -120,11 +135,13 @@ public class RatingManager : MonoBehaviour
 
         if (pawn == player)
         {
-            CalculateTurnRating(ref playerRating);
+            int ratingChange = CalculateTurnRating(ref playerRating);
+            OnRatingUpdate?.Invoke(PawnType.Player, playerRating.rating, ratingChange);
         }
         else
         {
-            CalculateTurnRating(ref opponentRating);
+            int ratingChange = CalculateTurnRating(ref opponentRating);
+            OnRatingUpdate?.Invoke(PawnType.Opponent, opponentRating.rating, ratingChange);
         }
     }
 

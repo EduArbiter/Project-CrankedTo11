@@ -372,14 +372,14 @@ public class ChopsticksPawn : MonoBehaviour
 
     private void PlayMergeAnimation(Animator animator)
     {
-        Assert.IsTrue(animator != null);
+        Assert.IsNotNull(animator);
 
         animator.CrossFade("Hand Layer.Merge", 0.05f, 1);
     }
 
     private void PlayAttackAnimation(Animator animator, Hand attackingHand, Hand defendingHand)
     {
-        Assert.IsTrue(animator != null);
+        Assert.IsNotNull(animator);
         
         animator.CrossFade("Hand Layer.Attack", 0.05f, 1);
 
