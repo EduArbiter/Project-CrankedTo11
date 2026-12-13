@@ -175,7 +175,7 @@ public class ChopsticksPawn : MonoBehaviour
         Assert.IsTrue(isMyTurn);
         Assert.IsTrue(initialHand.handSide != HandSide.None);
 
-        if (initialHand == targetHand || initialHand.fingers <= 0)
+        if (initialHand == targetHand || initialHand.fingers <= 0 || !BoardState.IsValidSplit(initialHand.fingers, targetHand.fingers))
             return false;
 
         // store previous count (for animation)
@@ -204,17 +204,6 @@ public class ChopsticksPawn : MonoBehaviour
                 DeselectHand();
                 SetHandOut(targetHand.handSide, false);
                 OnRevivedHand?.Invoke(this, targetHand.fingers);
-            }
-        }
-        else if (initialHand.fingers == targetHand.fingers)
-        {
-            if (targetHand.fingers + initialHand.fingers < maxFingers)
-            {
-                targetHand.fingers += initialHand.fingers;
-                initialHand.fingers = 0;
-                isMerge = true;
-                SetHandOut(initialHand.handSide, true);
-                OnHandDeactivated?.Invoke(this, initialHand.handSide);
             }
         }
         // initial side is smaller -> gives all it can to the target side

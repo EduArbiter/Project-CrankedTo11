@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MainScene.unity
     guid: 3504dbbc40d39f648ad5c886b891a4ff
+  - enabled: 1
+    path: Assets/Scenes/WinScene.unity
+    guid: 43750c97794f5fc4d96f8c0744ea69b2
+  - enabled: 1
+    path: Assets/Scenes/LoseScene.unity
+    guid: 6bb2af2b1aa052b44ab352b414b7fb70
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

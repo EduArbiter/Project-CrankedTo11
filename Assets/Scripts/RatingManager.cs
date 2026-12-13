@@ -18,6 +18,10 @@ public class RatingManager : MonoBehaviour
     [SerializeField] private int Merged = 1;
     [SerializeField] private int Split = -10;
     
+    public int GetRating(bool forPlayer) => 
+        forPlayer ? playerRating.rating 
+            : opponentRating.rating; 
+    
     public static event Action<PawnType, int, int> OnRatingUpdate;
 
     [Serializable]

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 public readonly struct ChopsticksMove
 {
@@ -20,7 +21,7 @@ public readonly struct BoardState
     public readonly byte AIRight;
     public readonly byte PlayerLeft;
     public readonly byte PlayerRight;
-    public readonly byte MaxFingers;
+    public static byte MaxFingers;
 
     public BoardState(int aiL, int aiR, int plL, int plR, int maxFingers = 5)
     {
@@ -30,7 +31,7 @@ public readonly struct BoardState
         PlayerRight = (byte)plR;
         MaxFingers = (byte)maxFingers;
     }
-
+    
     public bool IsAIOut => AILeft == 0 && AIRight == 0;
     public bool IsPlayerOut => PlayerLeft == 0 && PlayerRight == 0;
     public bool IsTerminal => IsAIOut || IsPlayerOut;
@@ -59,17 +60,29 @@ public readonly struct BoardState
         }
 
         // 2. Legal Splits (mirrors ChopsticksPawn.SplitHand rules)
-        if (IsValidSplit(selfL, selfR)) buffer[count++] = new ChopsticksMove(true, 0, 1); // Left -> Right
-        if (IsValidSplit(selfR, selfL)) buffer[count++] = new ChopsticksMove(true, 1, 0); // Right -> Left
+        if (IsValidSplit(selfL, selfR))
+        {
+            Debug.Log($"Valid split true for {selfL} -> {selfR}");
+            buffer[count++] = new ChopsticksMove(true, 0, 1); // Left -> Right
+        }
+
+        if (IsValidSplit(selfR, selfL))
+        {
+            Debug.Log($"Valid split true for {selfR} -> {selfL}");
+            buffer[count++] = new ChopsticksMove(true, 1, 0); // Right -> Left
+        }
 
         return count;
     }
 
-    private bool IsValidSplit(int initial, int target)
+    public static bool IsValidSplit(int initial, int target)
     {
+        Debug.Log($"initial: {initial}, target: {target}");
         if (initial == 0 || initial == target) return false;
         if (initial > target) return (initial - target) > 1;
-        return (initial + target) < MaxFingers;
+        var result = (initial + target) < MaxFingers;
+        Debug.Log($"Isvalid split: {result} ( {initial}, + {target}, < {MaxFingers}) )");
+        return result;
     }
     
 

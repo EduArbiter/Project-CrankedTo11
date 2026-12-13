@@ -31,8 +31,8 @@ public sealed class AIDifficultyProfile : ScriptableObject
 
         int survivingFingers = state.AILeft + state.AIRight;
         bool playerHasLethal =
-            (state.PlayerLeft > 0 && survivingFingers + state.PlayerLeft >= state.MaxFingers) ||
-            (state.PlayerRight > 0 && survivingFingers + state.PlayerRight >= state.MaxFingers);
+            (state.PlayerLeft > 0 && survivingFingers + state.PlayerLeft >= BoardState.MaxFingers) ||
+            (state.PlayerRight > 0 && survivingFingers + state.PlayerRight >= BoardState.MaxFingers);
 
         float dangerLevel = playerHasLethal ? 1.0f : 0.65f;
         return dangerLevel >= panicThreshold;

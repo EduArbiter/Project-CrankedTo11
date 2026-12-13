@@ -10,6 +10,10 @@ public class TurnManager : MonoBehaviour
 
     [Header("Readonly - For debugging")]
     [SerializeField] private bool playersTurn;
+    [SerializeField] private bool isGameOver = false;
+
+    
+    public Action<bool> OnEndGame;
 
     private void Start()
     {
@@ -19,6 +23,11 @@ public class TurnManager : MonoBehaviour
 
     void TurnOrder()
     {
+        if (isGameOver)
+        {
+            OnEndGame.Invoke(playersTurn);
+            return;
+        }
         TakeTurn(playersTurn ? player : opponent);
     }
 
@@ -30,7 +39,15 @@ public class TurnManager : MonoBehaviour
 
     void CompletedAction(ChopsticksPawn pawn)
     {
-        playersTurn = !playersTurn;
+        // Did they win from this turn?
+        if (pawn.Opponent.IsBothHandsOut)
+        {
+            isGameOver = true;
+        }
+        else
+        {
+            playersTurn = !playersTurn;
+        }
         pawn.IsMyTurn = false;
         pawn.OnMoveCompleted -= CompletedAction;
         StartCoroutine(WaitSecondsBetweenTurns(2.5f));
