@@ -1293,8 +1293,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "Producer:\r\n  Teague Reidy\n\r\nDesigner: \r\n  Cicada Dennehy\n\r\nArtist:
-    \r\n  Luna Wallis\r\n  Sarah Levi\n\r\nProgrammer:\r\n  Jakob Mathys\r\n  May
-    Vongsrivattanakul\r\n  Teague Reidy"
+    \r\n  Luna Wallis\r\n  Sarah Levi\n\nMusic:\n  ThatMoon1\n\r\nProgrammer:\r\n 
+    Jakob Mathys\r\n  May Vongsrivattanakul\r\n  Teague Reidy"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
