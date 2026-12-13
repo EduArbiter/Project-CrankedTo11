@@ -156,6 +156,15 @@ public class ChopsticksPawn : MonoBehaviour
         opponent.ReceiveAttack(targetHand, attackingHand.fingers);
         
         //DeselectHand(); // Will be called by attack animation at the end
+
+        if (attackingHand.handSide == HandSide.Left)
+        {
+            PlayAttackAnimation(leftHandAnimator, attackingHand, targetHand);
+        }
+        else
+        {
+            PlayAttackAnimation(rightHandAnimator, attackingHand, targetHand); 
+        }
         
         OnAttackedHand?.Invoke(this, targetHand, attackingHand);
         OnMoveCompleted?.Invoke(this);
@@ -231,6 +240,9 @@ public class ChopsticksPawn : MonoBehaviour
         Animator targetAnimator = targetHand.handSide == HandSide.Left ? leftHandAnimator : rightHandAnimator;
         PlayFingerAnimation(initialAnimator, previousInitialCount, initialHand.fingers);
         PlayFingerAnimation(targetAnimator, previousTargetCount, targetHand.fingers);
+        
+        PlayMergeAnimation(leftHandAnimator);
+        PlayMergeAnimation(rightHandAnimator);
 
         if (isMerge)
             OnMergeHand?.Invoke(this, targetHand);
@@ -345,7 +357,7 @@ public class ChopsticksPawn : MonoBehaviour
         }
 
         // Play direct clip if it exists in the Animator (e.g. 5to1, 2to4)
-        int directHash = Animator.StringToHash($"Base Layer.{previousCount}to{newCount}");
+        int directHash = Animator.StringToHash($"Finger Layer.{previousCount}to{newCount}");
         if (animator.HasState(0, directHash))
         {
             animator.CrossFade(directHash, 0.05f, 0, 0f);
@@ -356,6 +368,49 @@ public class ChopsticksPawn : MonoBehaviour
             leftAnimRoutine = StartCoroutine(StepFingerAnimationRoutine(animator, previousCount, newCount));
         else if (animator == rightHandAnimator)
             rightAnimRoutine = StartCoroutine(StepFingerAnimationRoutine(animator, previousCount, newCount));
+    }
+
+    private void PlayMergeAnimation(Animator animator)
+    {
+        Assert.IsTrue(animator != null);
+
+        animator.CrossFade("Hand Layer.Merge", 0.05f, 1);
+    }
+
+    private void PlayAttackAnimation(Animator animator, Hand attackingHand, Hand defendingHand)
+    {
+        Assert.IsTrue(animator != null);
+        
+        animator.CrossFade("Hand Layer.Attack", 0.05f, 1);
+
+        if (attackingHand.handSide != defendingHand.handSide)
+        {
+            
+        }
+        else
+        {
+            Quaternion originalLeftHand = leftHandObject.transform.rotation;
+            Quaternion originalRightHand = rightHandObject.transform.rotation;
+            switch (attackingHand.handSide)
+            {
+                case HandSide.Left:
+                    leftHandObject.transform.LookAt(opponent.leftHandObject.transform);
+                    break;
+                case HandSide.Right:
+                    rightHandObject.transform.LookAt(opponent.rightHandObject.transform);
+                    break;
+            }
+
+            StartCoroutine(ReturnToOriginalPosition(originalLeftHand, originalRightHand));
+        }
+    }
+
+    private IEnumerator ReturnToOriginalPosition(Quaternion leftOriginalTransform, Quaternion rightOriginalTransform)
+    {
+        yield return new WaitForSeconds(2f);
+        
+        leftHandObject.transform.rotation = leftOriginalTransform;
+        rightHandObject.transform.rotation = rightOriginalTransform;
     }
 
    private IEnumerator StepFingerAnimationRoutine(Animator animator, int currentCount, int targetCount)
@@ -370,10 +425,10 @@ public class ChopsticksPawn : MonoBehaviour
         // reset to 1 via 5to1 first so we can climb upward using existing clips.
         if (!isKnockout && (climbTarget < currentCount || currentCount == 0))
         {
-            int directCheck = Animator.StringToHash($"Base Layer.{currentCount}to{climbTarget}");
+            int directCheck = Animator.StringToHash($"Finger Layer.{currentCount}to{climbTarget}");
             if (!animator.HasState(0, directCheck))
             {
-                int resetHash = Animator.StringToHash($"Base Layer.{maxFingers}to1");
+                int resetHash = Animator.StringToHash($"Finger Layer.{maxFingers}to1");
                 if (animator.HasState(0, resetHash))
                 {
                     animator.CrossFade(resetHash, crossFadeDuration, 0, 0f);
@@ -396,7 +451,7 @@ public class ChopsticksPawn : MonoBehaviour
         while (currentCount != climbTarget)
         {
             int nextCount = currentCount + step;
-            int stateHash = Animator.StringToHash($"Base Layer.{currentCount}to{nextCount}");
+            int stateHash = Animator.StringToHash($"Finger Layer.{currentCount}to{nextCount}");
 
             if (!animator.HasState(0, stateHash))
             {
@@ -419,7 +474,7 @@ public class ChopsticksPawn : MonoBehaviour
 
         if (isKnockout)
         {
-            int knockoutHash = Animator.StringToHash("Base Layer.4to0");
+            int knockoutHash = Animator.StringToHash("Finger Layer.4to0");
             if (animator.HasState(0, knockoutHash))
                 animator.CrossFade(knockoutHash, crossFadeDuration, 0, 0f);
         }
